@@ -65,8 +65,10 @@ const envelope = z.object({
   ),
   schools: z.array(
     z.object({
-      id,
-      name: z.string(),
+      // Tabroom can include schools with no identity and no eligible entries.
+      // TabroomExportSchema validates identity after those schools are removed.
+      id: z.unknown().optional(),
+      name: z.unknown().optional(),
       entries: z.array(record).optional(),
       students: z.array(record).optional(),
     }),

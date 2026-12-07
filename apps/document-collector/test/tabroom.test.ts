@@ -268,6 +268,29 @@ describe("scheduled public Tabroom exports", () => {
     ).toThrow();
   });
 
+  it("ignores missing school identity only when the school has no eligible entries", () => {
+    const anonymousSchool = { id: null, name: null, students: [{ id: 30 }] };
+    const normalize = (schools: unknown[]) =>
+      normalizePublicTabroomExport(
+        { ...payload, schools },
+        tournament.editionId,
+        tournament.lineageId,
+        "a".repeat(64),
+        "2026-09-21T00:00:00.000Z",
+        40313,
+      );
+
+    expect(normalize([...payload.schools, anonymousSchool])).toEqual(
+      normalize(payload.schools),
+    );
+    expect(() =>
+      normalize([
+        payload.schools[0],
+        { ...payload.schools[1], id: null, name: null },
+      ]),
+    ).toThrow();
+  });
+
   it("collects an ended upcoming edition larger than the Worker limit and submits a compact signed packet", async () => {
     const body = JSON.stringify({
       ...payload,
